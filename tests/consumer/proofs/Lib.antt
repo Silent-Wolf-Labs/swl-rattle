@@ -1,0 +1,9 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.program.crate.needs as needs
+from std.Logic use inl, inr
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub larger {𝓁} : needs.larger-needs {𝓁}
+larger = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }

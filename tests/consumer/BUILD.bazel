@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# Building this proves every contract in src/ and links the proved code.
+rattle_binary(
+    name = "program",
+    deps = ["@rattle//library/std"],
+)

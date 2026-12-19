@@ -1,0 +1,10 @@
+--- a/notices.sh
++++ b/notices.sh
+@@ -60,6 +60,7 @@
+ copy_crate() {
+   local manifest license files
+   echo "$1 = { version = \"=$2\", default-features = false }" | depend_on
++  cp "$rattle/../antt/Cargo.lock" "$work/fetch/Cargo.lock" # A yanked version resolves only from a lock file.
+   manifest=$(cargo metadata --quiet --format-version 1 --filter-platform $musl --manifest-path "$scratch" |
+     grep -o "[^\"]*/$1-$2/Cargo.toml")
+ 

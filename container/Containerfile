@@ -1,0 +1,57 @@
+# Build and test environments. Every direct download is pinned by SHA-256.
+# Targets: `builder` (bootstraps and packages), `consumer` (a clean user's machine).
+FROM docker.io/library/ubuntu@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18 AS base
+ENV LC_ALL=C.UTF-8 HOME=/root
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ca-certificates curl gcc libc6-dev \
+    && rm -rf /var/lib/apt/lists/*
+ARG BAZELISK_VERSION=1.31.0
+ARG BAZELISK_SHA256=37c6c243a5a0d2cb6a16a74012c108c47ae9eb5c0455251881e66e7f393a4ce1
+RUN curl -fsSL --retry 4 -o /usr/local/bin/bazel \
+        "https://github.com/bazelbuild/bazelisk/releases/download/v${BAZELISK_VERSION}/bazelisk-linux-amd64" \
+    && echo "${BAZELISK_SHA256}  /usr/local/bin/bazel" | sha256sum -c - \
+    && chmod 755 /usr/local/bin/bazel
+# Bazelisk refuses any Bazel 9.3.1 download with another checksum.
+ENV USE_BAZEL_VERSION=9.3.1 \
+    BAZELISK_VERIFY_SHA256=7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c
+
+# Deliberately has no Rust, AnTT, Rattle or Bazel cache.
+FROM base AS consumer
+
+FROM base AS builder
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        binutils diffutils file g++ gawk git make patch pkg-config python3 unzip xz-utils zip \
+    && rm -rf /var/lib/apt/lists/*
+ARG RUSTUP_VERSION=1.29.3
+ARG RUSTUP_SHA256=b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
+ENV PATH=/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin RUSTUP_HOME=/opt/rustup
+# rust-docs holds the license files that upstream's notices.sh collects.
+RUN curl -fsSL --retry 4 -o /tmp/rustup-init \
+        "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
+    && echo "${RUSTUP_SHA256}  /tmp/rustup-init" | sha256sum -c - \
+    && chmod 755 /tmp/rustup-init \
+    && CARGO_HOME=/opt/cargo /tmp/rustup-init -y --no-modify-path --profile minimal --default-toolchain none \
+    && rm /tmp/rustup-init \
+    && rustup toolchain install nightly-2026-08-15 --profile minimal --no-self-update \
+        --component clippy,rustfmt,rust-docs --target x86_64-unknown-linux-musl
+RUN bazel --version
+
+# The published image: the package with gcc and Bazel itself. The build context is dist/.
+# It leaves out Bazelisk, which nothing here needs and whose Go runtime has known advisories.
+FROM docker.io/library/ubuntu@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18 AS toolchain
+ENV LC_ALL=C.UTF-8 HOME=/root
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl gcc libc6-dev \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL --retry 4 -o /usr/local/bin/bazel https://releases.bazel.build/9.3.1/release/bazel-9.3.1-linux-x86_64 \
+    && echo "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c  /usr/local/bin/bazel" | sha256sum -c - \
+    && chmod 755 /usr/local/bin/bazel
+ARG VERSION
+ADD rattle-toolchain-v${VERSION}-linux-x86_64-avx2.tar.gz /opt/
+RUN ln -s "rattle-toolchain-v${VERSION}-linux-x86_64-avx2" /opt/rattle \
+    && cd /opt/rattle && sha256sum --check --quiet SHA256SUMS
+ENV PATH=/opt/rattle/rattle/build:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WORKDIR /work

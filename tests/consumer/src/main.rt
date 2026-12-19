@@ -1,0 +1,15 @@
+//! Exits with the larger of 17 and 42, and is proved to exit with 42.
+
+#[total]
+fn larger(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { y } else { x }
+}
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    larger(17, 42)
+}
