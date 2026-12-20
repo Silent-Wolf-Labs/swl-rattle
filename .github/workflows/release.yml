@@ -1,0 +1,279 @@
+name: Release
+
+# Checks, signs and publishes the files of a draft release. See docs/RELEASING.md.
+# Nothing here compiles Rattle. release/SHA256SUMS in the tagged commit says which bytes may be released.
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TAG: ${{ github.ref_name }}
+  RATTLE_WORK: /tmp/rattle
+
+jobs:
+  candidate:
+    name: Gate and fetch the draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read # To read the environment's rules.
+      contents: write # GitHub shows a draft only to a token that can write. This job runs nothing from the draft.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that this tag may release
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          REF_PROTECTED: ${{ github.ref_protected }}
+          RELEASE_BRANCH: main
+        run: scripts/release-gate.sh
+      - name: Check that publishing needs an approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub makes a missing environment by itself, without any rule.
+          gh api "repos/$GITHUB_REPOSITORY/environments/release" \
+            --jq 'any(.protection_rules[]; .type == "required_reviewers")' | grep -qx true
+      - name: Download the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]
+          mkdir dist
+          awk '{ print $2 }' release/SHA256SUMS | while read -r file; do gh release download "$TAG" --dir dist --pattern "$file"; done
+          (cd dist && sha256sum --check --strict ../release/SHA256SUMS)
+          cp release/SHA256SUMS dist/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+  package:
+    name: Compare the package with upstream
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - run: |
+          mkdir checks
+          scripts/check-package.sh dist | tee checks/package.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checks-package
+          path: checks
+          retention-days: 30
+
+  install:
+    name: Install and test (${{ matrix.mode }})
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [cold, results]
+    env:
+      MODE: ${{ matrix.mode }}
+      RATTLE_CONSUMER_MEMORY: 14g # The runner has 16 GB.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - run: |
+          grep -qm1 -w avx2 /proc/cpuinfo
+          mkdir checks
+          scripts/test-consumer.sh "$MODE" dist | tee "checks/$MODE.txt"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checks-${{ matrix.mode }}
+          path: checks
+          retention-days: 30
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-${{ matrix.mode }}
+          path: /tmp/rattle/runs
+          retention-days: 30
+
+  image:
+    name: Build, scan and test the image
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - run: scripts/scan.sh dist
+      - run: |
+          mkdir checks
+          scripts/check-scan.py dist/security | tee checks/image.txt
+          scripts/test-image.sh | tee -a checks/image.txt
+      - name: Save the tested image
+        run: podman save --format oci-archive --output image.tar "localhost/rattle-toolchain:$(< VERSION)"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security
+          path: dist/security
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checks-image
+          path: checks
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: image.tar
+          retention-days: 30
+          compression-level: 0
+
+  publish:
+    name: Sign and publish
+    needs: [package, install, image]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release # Waits here for an approval.
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      # This job has the signing and publishing rights, so it runs nothing from the package or the image.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: checks-*
+          path: checks
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: security
+          path: evidence
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          path: image
+      - name: Check the files again, and write the report
+        id: report
+        run: |
+          (cd dist && sha256sum --check --strict ../release/SHA256SUMS)
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          digest=$(skopeo inspect --format '{{.Digest}}' oci-archive:image/image.tar)
+          scripts/release-report.py checks "$image" "$digest" > evidence/verification-report.json
+          rm evidence/image-id
+          (cd evidence && sha256sum -- * > ../EVIDENCE-SHA256SUMS && mv ../EVIDENCE-SHA256SUMS .)
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      # Build provenance would say that GitHub compiled these, so this signs the report of what was checked instead.
+      - name: Sign the report for the files
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: release/SHA256SUMS
+          predicate-type: https://github.com/Silent-Wolf-Labs/rattle-toolchain/verification-report/v1
+          predicate-path: evidence/verification-report.json
+      # This workflow did build the image.
+      - name: Sign the image's provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.report.outputs.image }}
+          subject-digest: ${{ steps.report.outputs.digest }}
+      - name: Publish the image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.report.outputs.image }}
+          DIGEST: ${{ steps.report.outputs.digest }}
+        run: |
+          skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+          # A version's image never changes.
+          if found=$(skopeo inspect --format '{{.Digest}}' "docker://$IMAGE:$TAG" 2> /dev/null); then [ "$found" = "$DIGEST" ]; fi
+          skopeo copy --preserve-digests oci-archive:image/image.tar "docker://$IMAGE:$TAG"
+          [ "$(skopeo inspect --format '{{.Digest}}' "docker://$IMAGE:$TAG")" = "$DIGEST" ]
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]
+          # The draft could have changed since its files were checked, so these are the checked ones.
+          gh release upload "$TAG" --clobber dist/* evidence/*
+          published=$(gh release view "$TAG" --json assets --jq '.assets[].name' | LC_ALL=C sort)
+          expected=$(find dist evidence -type f -printf '%f\n' | LC_ALL=C sort)
+          [ "$published" = "$expected" ] || { echo "the draft has other files: $published" >&2; exit 1; }
+          gh release edit "$TAG" --draft=false --prerelease --verify-tag --notes-file release/notes.md
+
+  confirm:
+    name: Test what was published
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      RATTLE_CONSUMER_MEMORY: 14g
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download as a user would, and check the signatures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir published && cd published
+          mapfile -t files < <(awk '{ print $2 }' ../release/SHA256SUMS)
+          for file in SHA256SUMS "${files[@]}"; do
+            curl -fsSL --retry 5 --retry-all-errors -O "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$file"
+          done
+          cmp SHA256SUMS ../release/SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+          for file in "${files[@]}"; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --source-ref "refs/tags/$TAG" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --predicate-type https://github.com/Silent-Wolf-Labs/rattle-toolchain/verification-report/v1
+          done
+      - run: scripts/test-consumer.sh results published

@@ -14,6 +14,9 @@ python3 "$repo/scripts/sbom.py" "$unpacked/$name" > "$out/compiler.cdx.json"
 "$repo/scripts/advisories.py" "$out/compiler.cdx.json" > "$out/compiler-advisories.json"
 
 podman build --quiet --target toolchain --build-arg "VERSION=$version" --tag "localhost/rattle-toolchain:$version" \
+  --label "org.opencontainers.image.source=https://github.com/Silent-Wolf-Labs/rattle-toolchain" \
+  --label "org.opencontainers.image.description=An unofficial build of Anthropic's Rattle" \
+  --label "org.opencontainers.image.version=$version" --label "org.opencontainers.image.revision=$(git -C "$repo" rev-parse HEAD)" \
   --file "$repo/container/Containerfile" "$dist" > "$out/image-id"
 podman save --quiet --output "$unpacked/image.tar" "localhost/rattle-toolchain:$version"
 

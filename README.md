@@ -15,7 +15,8 @@ Nothing has been released yet.
 | `scripts/test-image.sh` | Tests the image |
 | `scripts/test-full.sh` | Runs upstream's full test suite and the compiler's own proofs. Takes hours. `RATTLE_JOBS=4` uses less memory. |
 | `scripts/test-variants.sh` | Runs the suite's slowest test alone, with its temporary files in `RATTLE_SCRATCH`, which should be on an SSD |
+| `scripts/lint.sh` | Checks the scripts and workflows |
 
 They need rootless Podman, Python 3 and Git, and run in that order. `RATTLE_WORK` chooses where the builds go, which takes about 30 GB, or up to 100 GB with the full tests.
 
-See [docs/INSTALL.md](docs/INSTALL.md) for how to use the package, [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md) for the results of upstream's tests and [docs/SECURITY-FINDINGS.md](docs/SECURITY-FINDINGS.md) for what the scans found.
+See [docs/INSTALL.md](docs/INSTALL.md) for how to use the package, [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md) for the results of upstream's tests and [docs/SECURITY-FINDINGS.md](docs/SECURITY-FINDINGS.md) for what the scans found. [docs/RELEASING.md](docs/RELEASING.md) has the release steps.
