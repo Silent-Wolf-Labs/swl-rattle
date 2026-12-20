@@ -1,10 +1,42 @@
 # swl-rattle
 
-Scripts that build, package and test an **unofficial** distribution of [Anthropic's Rattle](https://github.com/anthropics/rattle) for x86-64 Linux with AVX2. This project is not made or endorsed by Anthropic.
+An **unofficial**, ready-built copy of [Anthropic's Rattle](https://github.com/anthropics/rattle) for x86-64 Linux with AVX2, and the scripts that build, package and test it. This project is not made or endorsed by Anthropic.
 
-The current release is [v0.1.1](https://github.com/Silent-Wolf-Labs/swl-rattle/releases/tag/v0.1.1), a prerelease. Its page has the downloads and how to check them. There is also an image, `ghcr.io/silent-wolf-labs/swl-rattle:v0.1.1`. The `v0.1.0` tag was never released, because its image test failed.
+Rattle is a programming language that looks like Rust. You write what a function must do next to its code, and it builds only if that is proved for every input. The proofs are in AnTT, a proof assistant that comes with it. Building the compiler from source takes hours, and this saves you that.
 
-Checking the signatures needs a `gh` that has the `attestation` command. Ubuntu 24.04's own package, 2.45, doesn't. Newer ones are at [cli.github.com](https://cli.github.com).
+```rust
+#[total]
+fn larger(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { y } else { x }
+}
+```
+
+Change `<` to `>`, and it no longer builds. The whole example is in [tests/consumer](tests/consumer).
+
+## Install
+
+You need 16 GiB of memory, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`.
+
+```sh
+curl -fLO https://github.com/Silent-Wolf-Labs/swl-rattle/releases/download/v0.1.1/swl-rattle-v0.1.1-linux-x86_64-avx2.tar.gz
+curl -fLO https://github.com/Silent-Wolf-Labs/swl-rattle/releases/download/v0.1.1/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+mkdir -p ~/.local/opt
+tar -xzf swl-rattle-v0.1.1-linux-x86_64-avx2.tar.gz -C ~/.local/opt
+```
+
+Then follow [docs/INSTALL.md](docs/INSTALL.md) to use it from your project. There is also an image, `ghcr.io/silent-wolf-labs/swl-rattle:v0.1.1`.
+
+[v0.1.1](https://github.com/Silent-Wolf-Labs/swl-rattle/releases/tag/v0.1.1) is a prerelease. Its page says how to check the signatures, which needs a `gh` that has the `attestation` command. Ubuntu 24.04's own package, 2.45, doesn't. Newer ones are at [cli.github.com](https://cli.github.com). The `v0.1.0` tag was never released, because its image test failed.
+
+## Made with it
+
+- [rattle-gtpu](https://github.com/Silent-Wolf-Labs/rattle-gtpu): wraps and unwraps the packets that carry user data in 4G and 5G networks
+- [rattle-pcap](https://github.com/Silent-Wolf-Labs/rattle-pcap): reads packet captures
+
+## Build it yourself
 
 | Script | What it does |
 |---|---|
@@ -22,3 +54,7 @@ Checking the signatures needs a `gh` that has the `attestation` command. Ubuntu 
 They need rootless Podman, Python 3 and Git, and run in that order. `RATTLE_WORK` chooses where the builds go, which takes about 30 GB, or up to 100 GB with the full tests.
 
 See [docs/INSTALL.md](docs/INSTALL.md) for how to use the package, [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md) for the results of upstream's tests and [docs/SECURITY-FINDINGS.md](docs/SECURITY-FINDINGS.md) for what the scans found. [docs/RELEASING.md](docs/RELEASING.md) has the release steps.
+
+## License
+
+Copyright 2026 Silent Wolf Labs. The scripts and documents here are licensed under the [Apache License 2.0](LICENSE). Rattle has its own license, and the package's `notices` folder has that and those of the other parts.
