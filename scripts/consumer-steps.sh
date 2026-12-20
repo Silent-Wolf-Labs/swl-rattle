@@ -12,13 +12,13 @@ echo "INFO memory limit $(cat /sys/fs/cgroup/memory.max)" | tee -a "$log/results
 (cd /dist && sha256sum --check --quiet SHA256SUMS) || failed "checksums"
 mkdir -p "$prefix" /tmp/damaged
 cp /dist/*.tar.gz /dist/build-manifest.json /dist/SHA256SUMS /tmp/damaged
-printf x | dd of="$(ls /tmp/damaged/rattle-toolchain-*.tar.gz)" bs=1 seek=100000 conv=notrunc status=none
+printf x | dd of="$(ls /tmp/damaged/swl-rattle-v*.tar.gz)" bs=1 seek=100000 conv=notrunc status=none
 if (cd /tmp/damaged && sha256sum --check --quiet SHA256SUMS 2> /dev/null); then failed "a damaged archive was accepted"; fi
 rm -r /tmp/damaged
 passed "checksums accept the archive and refuse a damaged one"
 
-tar -xzf /dist/rattle-toolchain-*.tar.gz -C "$prefix"
-root=$(echo "$prefix"/rattle-toolchain-*)
+tar -xzf /dist/swl-rattle-v*.tar.gz -C "$prefix"
+root=$(echo "$prefix"/swl-rattle-v*)
 (cd "$root" && sha256sum --check --quiet SHA256SUMS) || failed "installed files"
 passed "installed at $root"
 
@@ -26,7 +26,7 @@ bash /antt-steps.sh "$root" "$log"
 
 options=(--jobs=12 --local_resources=cpu=12 --local_resources=memory=10900)
 if [ "$mode" = results ]; then
-  tar -xzf /dist/rattle-proof-results-*.tar.gz -C "$root/rattle/build"
+  tar -xzf /dist/swl-rattle-proof-results-*.tar.gz -C "$root/rattle/build"
   options+=(--define checked=take)
 fi
 
@@ -81,7 +81,7 @@ if [ "$mode" = results ]; then
   refuse cut-results "error: .*/build/checked/.*(is damaged|has a link)"
   # Changed contents in a valid tar. This records what happens, since upstream calls these files trusted.
   rm -r "$root/rattle/build/checked"
-  tar -xzf /dist/rattle-proof-results-*.tar.gz -C "$root/rattle/build"
+  tar -xzf /dist/swl-rattle-proof-results-*.tar.gz -C "$root/rattle/build"
   bazel clean --expunge > /dev/null 2>&1
   for entry in "$root"/rattle/build/checked/*.tar; do
     unpacked=$(mktemp -d)

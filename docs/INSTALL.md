@@ -13,8 +13,8 @@ An **unofficial** build of [Anthropic's Rattle](https://github.com/anthropics/ra
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
 mkdir -p ~/.local/opt
-tar -xzf rattle-toolchain-v*-linux-x86_64-avx2.tar.gz -C ~/.local/opt
-(cd ~/.local/opt/rattle-toolchain-v*/ && sha256sum --check --quiet SHA256SUMS)
+tar -xzf swl-rattle-v*-linux-x86_64-avx2.tar.gz -C ~/.local/opt
+(cd ~/.local/opt/swl-rattle-v*/ && sha256sum --check --quiet SHA256SUMS)
 ```
 
 Versions can sit side by side. To remove one, delete its folder. To go back to one, point your module at its folder.
@@ -25,7 +25,7 @@ Versions can sit side by side. To remove one, delete its folder. To go back to o
 
 ```
 bazel_dep(name = "rattle")
-local_path_override(module_name = "rattle", path = "/home/you/.local/opt/rattle-toolchain-vX.Y.Z-linux-x86_64-avx2/rattle")
+local_path_override(module_name = "rattle", path = "/home/you/.local/opt/swl-rattle-vX.Y.Z-linux-x86_64-avx2/rattle")
 ```
 
 `.bazelversion` has to say `9.3.1`. In `BUILD.bazel`:
@@ -44,17 +44,17 @@ Put your code in `src/main.rt`, and run `bazel build :program`. This proves your
 A project needs an `antt-project.json` that says where the standard library is:
 
 ```json
-{"name": "proofs", "mounts": {"std": "/home/you/.local/opt/rattle-toolchain-vX.Y.Z-linux-x86_64-avx2/antt/lib"}}
+{"name": "proofs", "mounts": {"std": "/home/you/.local/opt/swl-rattle-vX.Y.Z-linux-x86_64-avx2/antt/lib"}}
 ```
 
 Its modules go in `src/`, and `src/Lib.antt` names each with a line such as `mod Flip`. Then run `antt check src/Flip.antt`. `antt check` trusts results in `~/.cache/antt`, and `--no-cache` checks everything again. There is no language server for Rattle's own `.rt` files.
 
 ## Optional: recorded proof results
 
-`rattle-proof-results-vX.Y.Z.tar.gz` has the results of proving Rattle's logic and standard library, so that your first build can skip that. **If you use it, you trust our results, since nothing checks them again.** Your own code is still proved.
+`swl-rattle-proof-results-vX.Y.Z.tar.gz` has the results of proving Rattle's logic and standard library, so that your first build can skip that. **If you use it, you trust our results, since nothing checks them again.** Your own code is still proved.
 
 ```sh
-tar -xzf rattle-proof-results-v*.tar.gz -C ~/.local/opt/rattle-toolchain-v*/rattle/build
+tar -xzf swl-rattle-proof-results-v*.tar.gz -C ~/.local/opt/swl-rattle-v*/rattle/build
 bazel build --define checked=take :program
 ```
 

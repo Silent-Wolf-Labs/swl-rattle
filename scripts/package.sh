@@ -2,7 +2,7 @@
 # Stages the files in package-files.txt with the compiler, and writes a deterministic archive to dist/.
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 version=$(< "$repo/VERSION")
-name=rattle-toolchain-v$version-linux-x86_64-avx2
+name=swl-rattle-v$version-linux-x86_64-avx2
 out=${1:-$repo/dist}
 build=$source_dir/rattle/build
 for file in rattle cargo/release/antt notices/README.md checked.tar.gz; do
@@ -30,7 +30,7 @@ compiler=$(sha256sum < "$build/rattle" | cut -d' ' -f1)
 checked=$(sha256sum < "$build/checked.tar.gz" | cut -d' ' -f1)
 cat > "$root/build-manifest.json" <<JSON
 {
-  "name": "rattle-toolchain",
+  "name": "swl-rattle",
   "version": "$version",
   "official": false,
   "target": "linux-x86_64-avx2",
@@ -58,7 +58,7 @@ mkdir -p "$out"
 date=$(git -C "$source_dir" show -s --format=%ct "$revision")
 LC_ALL=C tar --sort=name --mtime="@$date" --owner=0 --group=0 --numeric-owner --mode=u=rwX,go=rX \
   -C "$staging" -cf - "$name" | gzip -9 -n > "$out/$name.tar.gz"
-cp "$build/checked.tar.gz" "$out/rattle-proof-results-v$version.tar.gz"
+cp "$build/checked.tar.gz" "$out/swl-rattle-proof-results-v$version.tar.gz"
 cp "$root/build-manifest.json" "$out/"
-(cd "$out" && sha256sum "$name.tar.gz" "rattle-proof-results-v$version.tar.gz" build-manifest.json | tee SHA256SUMS)
+(cd "$out" && sha256sum "$name.tar.gz" "swl-rattle-proof-results-v$version.tar.gz" build-manifest.json | tee SHA256SUMS)
 du -sh "$root" "$out"/*.gz

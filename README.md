@@ -1,4 +1,4 @@
-# rattle-toolchain
+# swl-rattle
 
 Scripts that build, package and test an **unofficial** distribution of [Anthropic's Rattle](https://github.com/anthropics/rattle) for x86-64 Linux with AVX2. This project is not made or endorsed by Anthropic.
 

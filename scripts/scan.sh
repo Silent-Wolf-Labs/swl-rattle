@@ -4,7 +4,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 dist=$(realpath "${1:-$repo/dist}") version=$(< "$repo/VERSION")
 trivy=docker.io/aquasec/trivy@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c
-name=rattle-toolchain-v$version-linux-x86_64-avx2
+name=swl-rattle-v$version-linux-x86_64-avx2
 out=$dist/security
 mkdir -p "$out" "$work/trivy"
 unpacked=$(mktemp -d)
@@ -13,12 +13,12 @@ tar -xzf "$dist/$name.tar.gz" -C "$unpacked"
 python3 "$repo/scripts/sbom.py" "$unpacked/$name" > "$out/compiler.cdx.json"
 "$repo/scripts/advisories.py" "$out/compiler.cdx.json" > "$out/compiler-advisories.json"
 
-podman build --quiet --target toolchain --build-arg "VERSION=$version" --tag "localhost/rattle-toolchain:$version" \
-  --label "org.opencontainers.image.source=https://github.com/Silent-Wolf-Labs/rattle-toolchain" \
+podman build --quiet --target toolchain --build-arg "VERSION=$version" --tag "localhost/swl-rattle:$version" \
+  --label "org.opencontainers.image.source=https://github.com/Silent-Wolf-Labs/swl-rattle" \
   --label "org.opencontainers.image.description=An unofficial build of Anthropic's Rattle" \
   --label "org.opencontainers.image.version=$version" --label "org.opencontainers.image.revision=$(git -C "$repo" rev-parse HEAD)" \
   --file "$repo/container/Containerfile" "$dist" > "$out/image-id"
-podman save --quiet --output "$unpacked/image.tar" "localhost/rattle-toolchain:$version"
+podman save --quiet --output "$unpacked/image.tar" "localhost/swl-rattle:$version"
 
 scan() { podman run --rm --volume "$unpacked:/in:ro" --volume "$out:/out" --volume "$work/trivy:/root/.cache" "$trivy" --quiet "$@"; }
 scan image --input /in/image.tar --scanners vuln,secret --format json --output /out/image-trivy.json

@@ -8,7 +8,7 @@ mkdir "$temporary/scripts" "$temporary/release"
 cp "$root/scripts/release-gate.sh" "$temporary/scripts/"
 cd "$temporary"
 echo 0.1.0 > VERSION
-sums() { for it in rattle-toolchain-v0.1.0-linux-x86_64-avx2.tar.gz rattle-proof-results-v0.1.0.tar.gz build-manifest.json; do printf '%064d  %s\n' 0 $it; done; }
+sums() { for it in swl-rattle-v0.1.0-linux-x86_64-avx2.tar.gz swl-rattle-proof-results-v0.1.0.tar.gz build-manifest.json; do printf '%064d  %s\n' 0 $it; done; }
 sums > release/SHA256SUMS
 git init --quiet -b main
 git config user.name 'Release gate test'

@@ -3,7 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 new_run image
 version=$(< "$repo/VERSION")
-podman tag "localhost/rattle-toolchain:$version" localhost/rattle-toolchain:latest
+podman tag "localhost/swl-rattle:$version" localhost/swl-rattle:latest
 RATTLE_MEMORY=12g contain toolchain --volume "$repo/tests/consumer:/fixture:ro" \
   --volume "$repo/tests/antt:/antt-fixture:ro" --volume "$repo/scripts/antt-steps.sh:/antt-steps.sh:ro" --volume "$run:/run/log" -- bash -c '
   set -euo pipefail

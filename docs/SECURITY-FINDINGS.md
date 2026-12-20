@@ -31,7 +31,7 @@ Bazel was not examined beyond what Trivy recognizes in the image. Bazel also dow
 
 ## Proof results
 
-`rattle-proof-results` is trusted input. Check its SHA-256 before you unpack it, or leave it out and let Bazel prove the library.
+`swl-rattle-proof-results` is trusted input. Check its SHA-256 before you unpack it, or leave it out and let Bazel prove the library.
 
 Our tests cut the files short, and separately changed the contents of well-formed ones. The build refused both. Upstream's script names each entry by a hash of its step's inputs, so a change breaks the steps that build on it. It doesn't hash an entry's own contents, so someone who also renamed the later entries could probably get a change accepted. We didn't try that.
 

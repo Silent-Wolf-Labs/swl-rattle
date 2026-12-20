@@ -17,7 +17,7 @@ branch=${RELEASE_BRANCH:?}
 git fetch --quiet --no-tags origin "+refs/heads/$branch:refs/remotes/origin/$branch"
 git merge-base --is-ancestor "$commit" "refs/remotes/origin/$branch" || fail "$tag is not on $branch"
 # The tag covers this file, so it fixes the bytes that may be released.
-expected=$(printf '%s\n' "build-manifest.json" "rattle-proof-results-$tag.tar.gz" "rattle-toolchain-$tag-linux-x86_64-avx2.tar.gz")
+expected=$(printf '%s\n' "build-manifest.json" "swl-rattle-proof-results-$tag.tar.gz" "swl-rattle-$tag-linux-x86_64-avx2.tar.gz")
 [[ $(awk 'NF == 2 && $1 ~ /^[0-9a-f]+$/ && length($1) == 64 { print $2 }' release/SHA256SUMS | LC_ALL=C sort) == "$expected" &&
   $(wc -l < release/SHA256SUMS) == 3 ]] || fail "release/SHA256SUMS doesn't name the files of $tag"
 echo "May release $tag from $commit"

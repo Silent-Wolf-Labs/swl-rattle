@@ -3,7 +3,7 @@
 # It fetches the pinned commit itself. Only the two programs and the licenses can't be compared with a source file.
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 dist=$(realpath "$1") version=$(< "$repo/VERSION")
-name=rattle-toolchain-v$version-linux-x86_64-avx2
+name=swl-rattle-v$version-linux-x86_64-avx2
 (cd "$dist" && sha256sum --check --strict --quiet "$repo/release/SHA256SUMS")
 echo "PASS the files have the committed checksums"
 
@@ -23,7 +23,7 @@ tar -xzf "$dist/$name.tar.gz" -C "$temporary/package"
 [ "$(ls -A "$temporary/package")" = "$name" ]
 (cd "$package" && sha256sum --check --strict --quiet SHA256SUMS)
 cmp "$package/build-manifest.json" "$dist/build-manifest.json"
-python3 - "$package" "$revision" "$version" "$dist/rattle-proof-results-v$version.tar.gz" <<'P'
+python3 - "$package" "$revision" "$version" "$dist/swl-rattle-proof-results-v$version.tar.gz" <<'P'
 import hashlib, json, sys
 package, revision, version, proofs = sys.argv[1:]
 digest = lambda path: hashlib.file_digest(open(path, "rb"), "sha256").hexdigest()

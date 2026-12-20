@@ -50,8 +50,8 @@ RUN curl -fsSL --retry 4 -o /usr/local/bin/bazel https://releases.bazel.build/9.
     && echo "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c  /usr/local/bin/bazel" | sha256sum -c - \
     && chmod 755 /usr/local/bin/bazel
 ARG VERSION
-ADD rattle-toolchain-v${VERSION}-linux-x86_64-avx2.tar.gz /opt/
-RUN ln -s "rattle-toolchain-v${VERSION}-linux-x86_64-avx2" /opt/rattle \
+ADD swl-rattle-v${VERSION}-linux-x86_64-avx2.tar.gz /opt/
+RUN ln -s "swl-rattle-v${VERSION}-linux-x86_64-avx2" /opt/rattle \
     && cd /opt/rattle && sha256sum --check --quiet SHA256SUMS
 ENV PATH=/opt/rattle/bin:/opt/rattle/rattle/build:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 WORKDIR /work

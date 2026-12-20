@@ -2,21 +2,21 @@ An **unofficial** build of [Anthropic's Rattle](https://github.com/anthropics/ra
 
 | File | What it is |
 |---|---|
-| `rattle-toolchain-v0.1.0-linux-x86_64-avx2.tar.gz` | The compiler, `antt` with its language server, libraries, licenses and `INSTALL.md`. Start here. |
-| `rattle-proof-results-v0.1.0.tar.gz` | Optional. Saves proving the standard library again, if you trust our results. |
+| `swl-rattle-v0.1.0-linux-x86_64-avx2.tar.gz` | The compiler, `antt` with its language server, libraries, licenses and `INSTALL.md`. Start here. |
+| `swl-rattle-proof-results-v0.1.0.tar.gz` | Optional. Saves proving the standard library again, if you trust our results. |
 | `SHA256SUMS` | Checksums of the files above and `build-manifest.json` |
 | `verification-report.json` | What our release workflow checked |
 | The other files | The SBOMs, the security scans, and the checksums of this evidence |
 
-There is also an optional image with Bazel and gcc: `ghcr.io/silent-wolf-labs/rattle-toolchain:v0.1.0`
+There is also an optional image with Bazel and gcc: `ghcr.io/silent-wolf-labs/swl-rattle:v0.1.0`
 
 ## Check your download
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify rattle-toolchain-v0.1.0-linux-x86_64-avx2.tar.gz --repo Silent-Wolf-Labs/rattle-toolchain \
-  --signer-workflow Silent-Wolf-Labs/rattle-toolchain/.github/workflows/release.yml \
-  --predicate-type https://github.com/Silent-Wolf-Labs/rattle-toolchain/verification-report/v1
+gh attestation verify swl-rattle-v0.1.0-linux-x86_64-avx2.tar.gz --repo Silent-Wolf-Labs/swl-rattle \
+  --signer-workflow Silent-Wolf-Labs/swl-rattle/.github/workflows/release.yml \
+  --predicate-type https://github.com/Silent-Wolf-Labs/swl-rattle/verification-report/v1
 ```
 
 The signature shows that our GitHub workflow checked these exact files. **It doesn't show that GitHub compiled them.** We compiled them on our own machine from upstream commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`, without changing its source. You can repeat that with the scripts here. The compiler's SHA-256 should be `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`.
