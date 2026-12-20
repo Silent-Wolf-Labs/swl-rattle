@@ -53,5 +53,5 @@ ARG VERSION
 ADD rattle-toolchain-v${VERSION}-linux-x86_64-avx2.tar.gz /opt/
 RUN ln -s "rattle-toolchain-v${VERSION}-linux-x86_64-avx2" /opt/rattle \
     && cd /opt/rattle && sha256sum --check --quiet SHA256SUMS
-ENV PATH=/opt/rattle/rattle/build:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ENV PATH=/opt/rattle/bin:/opt/rattle/rattle/build:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 WORKDIR /work

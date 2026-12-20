@@ -22,6 +22,8 @@ root=$(echo "$prefix"/rattle-toolchain-*)
 (cd "$root" && sha256sum --check --quiet SHA256SUMS) || failed "installed files"
 passed "installed at $root"
 
+bash /antt-steps.sh "$root" "$log"
+
 options=(--jobs=12 --local_resources=cpu=12 --local_resources=memory=10900)
 if [ "$mode" = results ]; then
   tar -xzf /dist/rattle-proof-results-*.tar.gz -C "$root/rattle/build"

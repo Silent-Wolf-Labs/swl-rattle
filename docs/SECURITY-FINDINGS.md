@@ -2,9 +2,9 @@
 
 Scanned on 2026-12-19. This is a dependency and image scan with an explanation of each finding. It is not an audit, and it says nothing about flaws in Rattle's proof checker, front end or compiler. Upstream lists its own known holes in `rattle/docs/THREAT_MODEL.md`.
 
-## The compiler
+## The compiler and `antt`
 
-`scripts/advisories.py` looked up the 18 crates that are linked into `rattle` at osv.dev, and `cargo-deny` 0.20.2 gave the same advisories for AnTT's lock file. Trivy found none of these, so a clean Trivy report alone means little here.
+`scripts/advisories.py` looked up the 18 crates that are linked into `rattle` and `antt` at osv.dev, and `cargo-deny` 0.20.2 gave the same advisories for AnTT's lock file. Trivy found none of these, so a clean Trivy report alone means little here.
 
 | Advisory | Crate | Needs | In this build |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Scanned on 2026-12-19. This is a dependency and image scan with an explanation o
 | RUSTSEC-2026-0650 | serde_json 1.0.151 | The `raw_value` feature, according to upstream issue 149 | Not enabled |
 | RUSTSEC-2026-0659 | serde_json 1.0.151 | JSON read into a map with `bool` keys | No such type in `antt/crates` |
 
-We checked the enabled features with `cargo tree` and searched the source for such maps. We did not try to exploit them. `serde_core` 1.0.229 is also yanked from crates.io, which is not an advisory.
+We checked the enabled features with `cargo tree` and searched the source for such maps. We did not try to exploit them in `rattle`. `antt lsp` reads JSON from the editor, so we sent it arrays nested up to 5 million deep. It refused them with an error and did not crash. `serde_core` 1.0.229 is also yanked from crates.io, which is not an advisory.
 
 We ship upstream's pinned versions, since a fix would change the compiler and it would no longer match the hash that others get from the same source.
 

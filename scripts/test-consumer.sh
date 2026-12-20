@@ -10,5 +10,6 @@ new_run "consumer-$mode"
 build_image consumer > /dev/null
 # The log folder is the only thing that the container can write outside itself.
 RATTLE_MEMORY=${RATTLE_CONSUMER_MEMORY:-16g} contain consumer --volume "$dist:/dist:ro" --volume "$repo/tests/consumer:/fixture:ro" \
+  --volume "$repo/tests/antt:/antt-fixture:ro" --volume "$repo/scripts/antt-steps.sh:/antt-steps.sh:ro" \
   --volume "$repo/scripts/consumer-steps.sh:/consumer-steps.sh:ro" --volume "$run:/run/log" \
   -- bash /consumer-steps.sh "$mode" "$prefix" 2>&1 | tee "$run/consumer.log"

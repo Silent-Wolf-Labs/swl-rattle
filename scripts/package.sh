@@ -5,7 +5,7 @@ version=$(< "$repo/VERSION")
 name=rattle-toolchain-v$version-linux-x86_64-avx2
 out=${1:-$repo/dist}
 build=$source_dir/rattle/build
-for file in rattle notices/README.md checked.tar.gz; do
+for file in rattle cargo/release/antt notices/README.md checked.tar.gz; do
   [ -s "$build/$file" ] || { echo "error: $build/$file is missing" >&2; exit 1; }
 done
 [ "$(git -C "$source_dir" rev-parse HEAD)" = "$revision" ]
@@ -18,8 +18,14 @@ mkdir "$root"
 "$repo/scripts/list-package-files.sh" "$source_dir" > "$staging/files"
 tar -C "$source_dir" --null -T "$staging/files" -cf - | tar -x -C "$root"
 install -D -m 755 "$build/rattle" "$root/rattle/build/rattle"
+install -D -m 755 "$build/cargo/release/antt" "$root/bin/antt"
 cp -r "$build/notices" "$root/notices"
 cp "$repo/docs/INSTALL.md" "$root/INSTALL.md"
+# Upstream's notices are for the compiler, so every crate that antt names has to be among them.
+while read -r crate; do
+  [ -d "$root/notices/crates/$crate" ] || { echo "error: antt has $crate, which the notices lack" >&2; exit 1; }
+done < <(grep -aoE '/[a-z0-9_-]+-[0-9]+\.[0-9]+\.[0-9]+/src/' "$root/bin/antt" | cut -d/ -f2 | sort -u)
+antt=$(sha256sum < "$root/bin/antt" | cut -d' ' -f1)
 compiler=$(sha256sum < "$build/rattle" | cut -d' ' -f1)
 checked=$(sha256sum < "$build/checked.tar.gz" | cut -d' ' -f1)
 cat > "$root/build-manifest.json" <<JSON
@@ -32,6 +38,7 @@ cat > "$root/build-manifest.json" <<JSON
   "upstream_revision": "$revision",
   "upstream_files_modified": [],
   "compiler_sha256": "$compiler",
+  "antt_sha256": "$antt",
   "proof_results_sha256": "$checked"
 }
 JSON

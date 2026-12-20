@@ -1,0 +1,4 @@
+from std.Path use sym, ◌≡◌
+
+flip {ℓ} : {A : Type ℓ} {x y : A} → x ≡ y → y ≡ x
+flip p = sym p
