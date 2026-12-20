@@ -1,6 +1,6 @@
-# Security findings for v0.1.0
+# Security findings for v0.1.1
 
-Scanned on 2026-12-19. This is a dependency and image scan with an explanation of each finding. It is not an audit, and it says nothing about flaws in Rattle's proof checker, front end or compiler. Upstream lists its own known holes in `rattle/docs/THREAT_MODEL.md`.
+Scanned on 2026-12-20. This is a dependency and image scan with an explanation of each finding. It is not an audit, and it says nothing about flaws in Rattle's proof checker, front end or compiler. Upstream lists its own known holes in `rattle/docs/THREAT_MODEL.md`.
 
 ## The compiler and `antt`
 

@@ -3,7 +3,8 @@
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 new_run image
 version=$(< "$repo/VERSION")
-podman tag "localhost/swl-rattle:$version" localhost/swl-rattle:latest
+# contain runs localhost/rattle-toolchain, so this always points that name at the image that scan.sh just built.
+podman tag "localhost/swl-rattle:$version" localhost/rattle-toolchain:latest
 RATTLE_MEMORY=12g contain toolchain --volume "$repo/tests/consumer:/fixture:ro" \
   --volume "$repo/tests/antt:/antt-fixture:ro" --volume "$repo/scripts/antt-steps.sh:/antt-steps.sh:ro" --volume "$run:/run/log" -- bash -c '
   set -euo pipefail
