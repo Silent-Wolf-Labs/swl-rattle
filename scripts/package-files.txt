@@ -14,6 +14,7 @@ antt/kernels
 antt/lib
 antt/port
 antt/third_party
+antt/tools/agda2antt
 rattle/.bazelrc
 rattle/.bazelversion
 rattle/BUILD.bazel

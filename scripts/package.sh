@@ -17,6 +17,7 @@ root=$staging/$name
 mkdir "$root"
 "$repo/scripts/list-package-files.sh" "$source_dir" > "$staging/files"
 tar -C "$source_dir" --null -T "$staging/files" -cf - | tar -x -C "$root"
+"$repo/scripts/check-cargo.py" "$root/antt"
 install -D -m 755 "$build/rattle" "$root/rattle/build/rattle"
 install -D -m 755 "$build/cargo/release/antt" "$root/bin/antt"
 cp -r "$build/notices" "$root/notices"

@@ -35,6 +35,7 @@ wrong = [key for key, value in expected.items() if manifest.get(key) != value]
 if wrong: sys.exit(f"error: build-manifest.json is wrong about {wrong}")
 P
 echo "PASS the manifest describes these files"
+"$repo/scripts/check-cargo.py" "$package/antt"
 
 # What is left out here is all that the package adds, so anything else that differs is an error.
 [ "$(cd "$package" && find rattle/build bin -type f | LC_ALL=C sort | xargs)" = "bin/antt rattle/build/rattle" ]
