@@ -2,7 +2,9 @@
 
 Scripts that build, package and test an **unofficial** distribution of [Anthropic's Rattle](https://github.com/anthropics/rattle) for x86-64 Linux with AVX2. This project is not made or endorsed by Anthropic.
 
-Nothing has been released yet.
+The current release is [v0.1.1](https://github.com/Silent-Wolf-Labs/swl-rattle/releases/tag/v0.1.1), a prerelease. Its page has the downloads and how to check them. There is also an image, `ghcr.io/silent-wolf-labs/swl-rattle:v0.1.1`. The `v0.1.0` tag was never released, because its image test failed.
+
+Checking the signatures needs a `gh` that has the `attestation` command. Ubuntu 24.04's own package, 2.45, doesn't. Newer ones are at [cli.github.com](https://cli.github.com).
 
 | Script | What it does |
 |---|---|
