@@ -20,16 +20,16 @@ Change `<` to `>`, and it no longer builds. The whole example is in [tests/consu
 You need 16 GiB of memory, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`.
 
 ```sh
-curl -fLO https://github.com/Silent-Wolf-Labs/swl-rattle/releases/download/v0.1.1/swl-rattle-v0.1.1-linux-x86_64-avx2.tar.gz
-curl -fLO https://github.com/Silent-Wolf-Labs/swl-rattle/releases/download/v0.1.1/SHA256SUMS
+curl -fLO https://github.com/Silent-Wolf-Labs/swl-rattle/releases/download/v0.1.2/swl-rattle-v0.1.2-linux-x86_64-avx2.tar.gz
+curl -fLO https://github.com/Silent-Wolf-Labs/swl-rattle/releases/download/v0.1.2/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 mkdir -p ~/.local/opt
-tar -xzf swl-rattle-v0.1.1-linux-x86_64-avx2.tar.gz -C ~/.local/opt
+tar -xzf swl-rattle-v0.1.2-linux-x86_64-avx2.tar.gz -C ~/.local/opt
 ```
 
-Then follow [docs/INSTALL.md](docs/INSTALL.md) to use it from your project. There is also an image, `ghcr.io/silent-wolf-labs/swl-rattle:v0.1.1`.
+Then follow [docs/INSTALL.md](docs/INSTALL.md) to use it from your project. There is also an image, `ghcr.io/silent-wolf-labs/swl-rattle:v0.1.2`.
 
-[v0.1.1](https://github.com/Silent-Wolf-Labs/swl-rattle/releases/tag/v0.1.1) is a prerelease. Its page says how to check the signatures, which needs a `gh` that has the `attestation` command. Ubuntu 24.04's own package, 2.45, doesn't. Newer ones are at [cli.github.com](https://cli.github.com). The `v0.1.0` tag was never released, because its image test failed.
+[v0.1.2](https://github.com/Silent-Wolf-Labs/swl-rattle/releases/tag/v0.1.2) is a prerelease. Its page says how to check the signatures, which needs a `gh` that has the `attestation` command. Ubuntu 24.04's own package, 2.45, doesn't. Newer ones are at [cli.github.com](https://cli.github.com). The `v0.1.0` tag was never released, because its image test failed.
 
 ## Made with it
 
