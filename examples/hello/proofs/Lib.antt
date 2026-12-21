@@ -1,0 +1,2 @@
+-- Lets Rattle prove simple contracts, like the one in src/main.rt, by itself.
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

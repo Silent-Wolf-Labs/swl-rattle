@@ -1,0 +1,4 @@
+# Where Rattle is. This path is the one in the swl-rattle container.
+# If you unpacked the tar file instead, see README.md.
+bazel_dep(name = "rattle")
+local_path_override(module_name = "rattle", path = "/opt/rattle/rattle")

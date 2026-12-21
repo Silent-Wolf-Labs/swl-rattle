@@ -15,6 +15,23 @@ fn larger(x: u8, y: u8) -> u8
 
 Change `<` to `>`, and it no longer builds. The whole example is in [tests/consumer](tests/consumer).
 
+## Try it with Docker
+
+```sh
+git clone https://github.com/Silent-Wolf-Labs/swl-rattle
+cd swl-rattle
+docker run -it -v "$PWD/examples/hello:/work/hello" -w /work/hello \
+  ghcr.io/silent-wolf-labs/swl-rattle:v0.1.2
+```
+
+Then, inside the container:
+
+```sh
+./demo.sh
+```
+
+It builds and runs a program that is proved to exit with 42, then breaks the program to show Rattle refusing to build it. The first build takes a minute or two. Podman works the same way: write `podman` for `docker`. [examples/hello](examples/hello) explains each step.
+
 ## Install
 
 You need 16 GiB of memory, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`.
@@ -27,7 +44,7 @@ mkdir -p ~/.local/opt
 tar -xzf swl-rattle-v0.1.2-linux-x86_64-avx2.tar.gz -C ~/.local/opt
 ```
 
-Then follow [docs/INSTALL.md](docs/INSTALL.md) to use it from your project. There is also an image, `ghcr.io/silent-wolf-labs/swl-rattle:v0.1.2`.
+Then follow [docs/INSTALL.md](docs/INSTALL.md) to use it from your project.
 
 [v0.1.2](https://github.com/Silent-Wolf-Labs/swl-rattle/releases/tag/v0.1.2) is a prerelease. Its page says how to check the signatures, which needs a `gh` that has the `attestation` command. Ubuntu 24.04's own package, 2.45, doesn't. Newer ones are at [cli.github.com](https://cli.github.com). The `v0.1.0` tag was never released, because its image test failed.
 

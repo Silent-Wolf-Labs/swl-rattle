@@ -1,0 +1,2 @@
+# Your own settings, such as where you unpacked the tar file. See README.md.
+try-import %workspace%/user.bazelrc

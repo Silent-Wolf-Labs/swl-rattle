@@ -1,0 +1,7 @@
+// Exits with 42, and is proved to.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    17 + 25
+}

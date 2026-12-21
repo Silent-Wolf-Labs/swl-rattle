@@ -1,0 +1,4 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# Building this proves the contract in src/main.rt, then compiles it.
+rattle_binary(name = "hello")
