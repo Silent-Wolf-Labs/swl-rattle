@@ -50,7 +50,7 @@ Then follow [docs/INSTALL.md](docs/INSTALL.md) to use it from your project.
 
 ## Made with it
 
-- [rattle-gtpu-comparison](https://github.com/Silent-Wolf-Labs/rattle-gtpu-comparison): wraps and unwraps the packets that carry user data in 4G and 5G networks
+- [rattle-gtpu-comparison](https://github.com/Silent-Wolf-Labs/rattle-gtpu-comparison): compares Rattle with C and Rust, using a small GTP-U encoder and decoder
 - [rattle-pcap](https://github.com/Silent-Wolf-Labs/rattle-pcap): reads packet captures
 
 ## Build it yourself
